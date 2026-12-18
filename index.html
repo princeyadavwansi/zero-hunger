@@ -393,6 +393,26 @@ footer,.footer{
  .sectionhead,.card,.step,.formcard,.stat,.listing{animation:none!important;transition:none!important}
 }
 
+
+/* Curtain reveal welcome intro */
+#welcomeCurtain{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:#102f23;overflow:hidden;color:#fff;transition:visibility 1.35s step-end}
+#welcomeCurtain .curtain{position:absolute;inset:0 50% 0 0;background:repeating-linear-gradient(90deg,#14583d 0 34px,#176344 34px 68px,#104b35 68px 102px);box-shadow:inset -18px 0 30px #08291d66;transition:transform 1.45s cubic-bezier(.75,0,.2,1)}
+#welcomeCurtain .curtain.right{inset:0 0 0 50%;background:repeating-linear-gradient(90deg,#104b35 0 34px,#176344 34px 68px,#14583d 68px 102px);box-shadow:inset 18px 0 30px #08291d66}
+#welcomeCurtain .intro-center{position:relative;z-index:2;text-align:center;padding:28px;max-width:520px;transition:opacity .35s,transform .6s}
+#welcomeCurtain .intro-mark{font-size:3.4rem;display:block;margin-bottom:8px}
+#welcomeCurtain h2{font-size:clamp(2rem,6vw,3.6rem);line-height:1.05;margin:0 0 12px;letter-spacing:-.05em;color:#fff}
+#welcomeCurtain p{color:#e0eee4;margin:0 0 22px}
+#welcomeCurtain button{border:1px solid #f1d27c;background:#e7b94f;color:#173b2a;padding:13px 23px;border-radius:999px;font-weight:850;box-shadow:0 8px 28px #0003}
+#welcomeCurtain button:focus-visible{outline:3px solid white;outline-offset:4px}
+#welcomeCurtain.open{visibility:hidden}
+#welcomeCurtain.open .curtain.left{transform:translateX(-105%)}
+#welcomeCurtain.open .curtain.right{transform:translateX(105%)}
+#welcomeCurtain.open .intro-center{opacity:0;transform:scale(.92)}
+#welcomeDancer{position:fixed;z-index:999;left:50%;top:48%;transform:translate(-50%,-50%) scale(.5);font-size:clamp(4rem,12vw,8rem);opacity:0;pointer-events:none;filter:drop-shadow(0 12px 18px #1238)}
+#welcomeDancer.dance{animation:welcomeDance 2.7s ease-in-out both}
+@keyframes welcomeDance{0%{opacity:0;transform:translate(-50%,-50%) scale(.5) rotate(-18deg)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.1) rotate(12deg)}28%{transform:translate(-50%,-50%) scale(1) rotate(-14deg)}44%{transform:translate(-50%,-50%) scale(1.08) rotate(14deg)}60%{transform:translate(-50%,-50%) scale(1) rotate(-10deg)}76%{transform:translate(-50%,-50%) scale(1.05) rotate(10deg)}100%{opacity:0;transform:translate(-50%,-50%) scale(.8) rotate(0)}}
+@media(prefers-reduced-motion:reduce){#welcomeCurtain,#welcomeCurtain .curtain,#welcomeCurtain .intro-center{transition:none}#welcomeCurtain.open .curtain.left{transform:translateX(-100%)}#welcomeCurtain.open .curtain.right{transform:translateX(100%)}#welcomeDancer.dance{animation:none;opacity:0}}
+
 </style>
 
 <style>
@@ -685,6 +705,10 @@ footer .container.scroll-reveal{opacity:1!important;transform:none!important}
 </style>
 </head>
 <body>
+<div id="welcomeCurtain" role="dialog" aria-modal="true" aria-label="Welcome to Share a Meal">
+  <div class="curtain left" aria-hidden="true"></div><div class="curtain right" aria-hidden="true"></div>
+  <div class="intro-center"><span class="intro-mark" aria-hidden="true">🌱</span><h2>Share a Meal</h2><p>Small acts. Shared hope. A future with Zero Hunger.</p><button id="openCurtain" type="button">Parda hatao ✨</button></div>
+</div><div id="welcomeDancer" aria-hidden="true">🕺</div>
 
 <nav class="nav"><div class="container navinner">
 <a class="brand" href="#home"><span class="brandmark">SM</span><span>Share a Meal<small>Share More. Waste Less.</small></span></a>
@@ -834,5 +858,26 @@ if(adminSession?.access_token&&adminSession.user?.app_metadata?.role==='admin'){
  }else start();
 })();
 </script>
+
+<script>
+(function(){
+ const curtain=document.getElementById('welcomeCurtain');
+ const button=document.getElementById('openCurtain');
+ const dancer=document.getElementById('welcomeDancer');
+ if(!curtain||!button)return;
+ button.addEventListener('click',function(){
+   curtain.classList.add('open');
+   document.body.style.overflow='';
+   if(dancer&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+     window.setTimeout(function(){dancer.classList.add('dance');},650);
+     window.setTimeout(function(){dancer.classList.remove('dance');},3500);
+   }
+   window.setTimeout(function(){curtain.remove();},1600);
+ });
+ document.body.style.overflow='hidden';
+ button.focus();
+})();
+</script>
+
 </body>
 </html>
